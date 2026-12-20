@@ -95,19 +95,26 @@ input[type=range]{accent-color:var(--ink);width:150px;vertical-align:middle}
 .f .v{font-family:Silk;font-size:11px;min-width:40px;display:inline-block}
 
 /* presse animée */
-.press{position:relative;flex:1;min-height:110px;margin-top:16px;border:3px solid var(--ink);overflow:hidden;background:#fff}
-.press .tag{position:absolute;left:8px;top:6px;font-family:Silk;font-size:10px;letter-spacing:.1em;color:var(--ink)}
-.press .pct{position:absolute;right:10px;top:4px;font-family:Silk;font-size:22px;color:var(--red)}
-.press .floor{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--ink)}
-.press .blk{position:absolute;left:50%;bottom:8px;width:var(--w,110px);transform:translateX(-50%);height:var(--h,70px);border:3px solid var(--ink);background:repeating-linear-gradient(45deg,var(--ink) 0 2px,#fff 2px 6px)}
-.press .ram{position:absolute;left:50%;width:calc(var(--w,110px) + 30px);transform:translateX(-50%);height:12px;background:var(--ink);top:var(--y,0px)}
-.press .ram::before{content:"";position:absolute;left:50%;width:10px;margin-left:-5px;bottom:100%;height:2000px;background:var(--ink)}
-.press.hit .blk{border-color:var(--red);background:repeating-linear-gradient(45deg,var(--red) 0 2px,#fff 2px 4px)}
-.press .spark{position:absolute;bottom:8px;width:6px;height:6px;background:var(--red);opacity:0}
-.press.hit .spark{animation:spark .4s steps(4)}
-.press .spark.a{left:calc(50% - var(--w,110px)/2 - 17px)}.press .spark.b{left:calc(50% + var(--w,110px)/2 + 11px)}
-.press .spark.b{--dx:16px}.press .spark.a{--dx:-16px}
-@keyframes spark{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),-24px)}}
+.press{position:relative;flex:1;min-height:110px;margin-top:16px;border:3px solid var(--ink);overflow:hidden;background:#fff;transform:translate(var(--sx,0px),var(--sy,0px))}
+.press .tag{position:absolute;left:8px;top:6px;font-family:Silk;font-size:10px;letter-spacing:.1em;color:var(--ink);z-index:3;background:#fff;padding:0 3px}
+.press .pct{position:absolute;right:10px;top:4px;font-family:Silk;font-size:22px;color:var(--red);z-index:3;background:#fff;padding:0 3px}
+.press .floor{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--ink);z-index:2}
+.press .blk{--f:clamp(8px,calc(var(--w,80px)*.24),22px);position:absolute;left:50%;bottom:8px;width:var(--w,80px);height:var(--h,100px);transform:translate(calc(-50% + var(--x,0px)),var(--fy,0px));border:3px solid var(--ink);border-bottom-width:0;background:#fff;clip-path:polygon(0 0,calc(100% - var(--f)) 0,100% var(--f),100% 100%,0 100%);display:grid;place-items:center}
+.press .blk::before{content:"";position:absolute;right:-3px;top:-3px;width:var(--f);height:var(--f);background:linear-gradient(45deg,var(--ink) 0 calc(50% - 2px),#fff calc(50% - 2px) 50%,var(--ink) 50% calc(50% + 3px),transparent calc(50% + 3px))}
+.press .blk::after{content:"";position:absolute;left:12%;right:12%;top:calc(var(--f) + 4px);bottom:6px;background:linear-gradient(var(--ink) 0 3px,transparent 3px) 0 0/100% 25%;opacity:.85}
+.press .blk b{position:relative;z-index:1;font-family:Silk;font-size:11px;font-weight:400;background:var(--ink);color:#fff;padding:1px 5px;white-space:nowrap}
+.press .ram{position:absolute;left:50%;width:calc(var(--rw,110px) + 34px);transform:translateX(-50%);height:14px;background:var(--ink);top:var(--y,0px);box-shadow:inset 0 -4px #555}
+.press .ram::before{content:"";position:absolute;left:50%;width:12px;margin-left:-6px;bottom:100%;height:2000px;background:linear-gradient(90deg,var(--ink) 0 4px,#555 4px 8px,var(--ink) 8px)}
+.press .ram::after{content:"";position:absolute;left:50%;width:34px;margin-left:-17px;bottom:100%;height:8px;background:var(--ink)}
+.press.hit .blk{border-color:var(--red)}
+.press.hit .blk b{background:var(--red)}
+.press.hit .blk::after{background-image:linear-gradient(var(--red) 0 3px,transparent 3px)}
+.press .spark{position:absolute;bottom:8px;width:6px;height:6px;background:var(--red);opacity:0;z-index:2}
+.press.hit .spark{animation:spark .45s steps(4)}
+.press .spark.a{left:calc(50% - var(--w,80px)/2 - 10px)}.press .spark.b{left:calc(50% + var(--w,80px)/2 + 4px)}
+.press .spark.c{left:calc(50% - var(--w,80px)/2 - 4px);animation-delay:.08s!important}.press .spark.d{left:calc(50% + var(--w,80px)/2 - 2px);animation-delay:.08s!important}
+.press .spark.b{--dx:18px}.press .spark.a{--dx:-18px}.press .spark.c{--dx:-30px;--dy:-10px}.press .spark.d{--dx:30px;--dy:-10px}
+@keyframes spark{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),var(--dy,-26px))}}
 
 /* dépôt */
 .side{display:flex;flex-direction:column;min-height:0;gap:12px;animation:wipe-r .6s steps(6) .45s backwards}
@@ -219,7 +226,7 @@ footer a:hover{color:var(--red)}
         <p class="hint">On vise juste sous cette taille, avec la meilleure qualité possible. Un fichier déjà plus léger reste tel quel.</p>
         <div class="press" id="press" aria-hidden="true">
           <span class="tag">COMPRESSION</span><b class="pct" id="pct">-0%</b>
-          <div class="ram"></div><div class="blk"></div><i class="spark a"></i><i class="spark b"></i><div class="floor"></div>
+          <div class="ram"></div><div class="blk"><b id="mo">48 Mo</b></div><i class="spark a"></i><i class="spark b"></i><i class="spark c"></i><i class="spark d"></i><div class="floor"></div>
         </div>
       </div>
 
