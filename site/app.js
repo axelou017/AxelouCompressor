@@ -33,6 +33,7 @@ const store = {
   set(v) { localStorage.setItem("axc", JSON.stringify(v)); },
 };
 const S = Object.assign({ mode: "normal", mb: "10", perso: 8, tab: "p-video" }, store.get());
+const num = v => { const n = parseFloat(String(v).replace(/\s/g,"").replace(",", ".")); return n > 0 ? n : NaN; };
 const fields = ["v-method","v-crf","v-size","v-res","v-fps","v-preset","v-audio","i-fmt","i-q","i-w","a-fmt","a-br","a-ch","p-q","p-px","persoMb"];
 for (const id of fields) {
   const el = document.getElementById(id);
@@ -79,7 +80,7 @@ function sync() {
 setMode(S.mode); setPreset(S.mb); setTab(S.tab); sync();
 
 function targetBytes() {
-  const mb = S.mb === "perso" ? parseFloat($("#persoMb").value) : parseFloat(S.mb);
+  const mb = S.mb === "perso" ? num($("#persoMb").value) : parseFloat(S.mb);
   return Math.max(0.05, mb || 10) * MB;
 }
 
@@ -168,7 +169,7 @@ async function doVideo(file, job) {
     const info = await probe(f, inName);
     if (!info.video) throw new Error("pas de piste vidéo trouvée");
     const adv = S.mode === "adv";
-    let target = adv ? (S["v-method"] === "size" ? parseFloat($("#v-size").value) * MB : 0) : targetBytes();
+    let target = adv ? (S["v-method"] === "size" ? num($("#v-size").value) * MB : 0) : targetBytes();
     if (target && file.size <= target && !adv) return { same: true };
     const aK = adv ? +$("#v-audio").value : 96;
     const preset = adv ? $("#v-preset").value : "veryfast";

@@ -50,7 +50,8 @@ h1 span.flap{animation:flap .07s steps(1)}
 /* milieu */
 main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.15fr);gap:clamp(24px,3vw,44px);padding:22px 0 26px;min-height:0}
 .card{position:relative;isolation:isolate;background:#fff;border:5px solid var(--ink);padding:20px;display:flex;flex-direction:column;min-height:0;animation:wipe-l .6s steps(6) .3s backwards}
-.card::after{content:"";position:absolute;inset:-5px;transform:translate(12px,12px);z-index:-1;background-image:var(--dot);background-size:4px 4px;animation:float 2.2s steps(3) infinite alternate}
+.card::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1}
+.card::after{content:"";position:absolute;inset:-5px;transform:translate(12px,12px);z-index:-2;background-image:var(--dot);background-size:4px 4px;animation:float 2.2s steps(3) infinite alternate}
 @keyframes float{to{transform:translate(16px,16px)}}
 @keyframes wipe-l{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(-30px)}}
 @keyframes wipe-r{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(-30px)}}
@@ -79,10 +80,10 @@ main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.15fr);gap:c
 #normal{display:flex;flex-direction:column;flex:1}
 .perso{display:none;align-items:center;gap:8px;margin-top:10px}
 .perso.on{display:flex;animation:show .25s steps(3)}
-input[type=number],select{font-family:Dep;font-size:14px;border:2px solid var(--ink);background:#fff;padding:4px 6px;width:100px;border-radius:0;color:var(--ink)}
+input[type=number],input[inputmode=decimal],select{font-family:Dep;font-size:14px;border:2px solid var(--ink);background:#fff;padding:4px 6px;width:100px;border-radius:0;color:var(--ink)}
 select{width:auto;min-width:140px}
 input[type=range]{accent-color:var(--ink);width:150px;vertical-align:middle}
-.hint{color:var(--mute);font-size:12px;margin-top:8px}
+.hint{color:#555;font-size:12px;margin-top:8px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--ink)}
 .tab{font-family:Silk;font-size:11px;letter-spacing:.08em;color:var(--mute);background:#fff;border:2px solid var(--ink);border-bottom:0;margin-right:-2px;padding:8px 2px 6px;cursor:pointer}
 .tab:last-child{margin-right:0}
@@ -94,13 +95,13 @@ input[type=range]{accent-color:var(--ink);width:150px;vertical-align:middle}
 .f .v{font-family:Silk;font-size:11px;min-width:40px;display:inline-block}
 
 /* presse animée */
-.press{position:relative;flex:1;min-height:110px;margin-top:16px;border:2px solid var(--ink);overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 11px,#eee 11px 12px)}
-.press .tag{position:absolute;left:8px;top:6px;font-family:Silk;font-size:10px;letter-spacing:.1em;color:var(--mute)}
+.press{position:relative;flex:1;min-height:110px;margin-top:16px;border:3px solid var(--ink);overflow:hidden;background:#fff}
+.press .tag{position:absolute;left:8px;top:6px;font-family:Silk;font-size:10px;letter-spacing:.1em;color:var(--ink)}
 .press .pct{position:absolute;right:10px;top:4px;font-family:Silk;font-size:22px;color:var(--red)}
 .press .floor{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--ink)}
 .press .blk{position:absolute;left:50%;bottom:8px;width:var(--w,110px);transform:translateX(-50%);height:var(--h,70px);border:3px solid var(--ink);background:repeating-linear-gradient(45deg,var(--ink) 0 2px,#fff 2px 6px)}
 .press .ram{position:absolute;left:50%;width:calc(var(--w,110px) + 30px);transform:translateX(-50%);height:12px;background:var(--ink);top:var(--y,0px)}
-.press .ram::before{content:"";position:absolute;left:50%;width:14px;margin-left:-7px;bottom:100%;height:2000px;background:repeating-linear-gradient(0deg,var(--ink) 0 6px,#555 6px 8px)}
+.press .ram::before{content:"";position:absolute;left:50%;width:10px;margin-left:-5px;bottom:100%;height:2000px;background:var(--ink)}
 .press.hit .blk{border-color:var(--red);background:repeating-linear-gradient(45deg,var(--red) 0 2px,#fff 2px 4px)}
 .press .spark{position:absolute;bottom:8px;width:6px;height:6px;background:var(--red);opacity:0}
 .press.hit .spark{animation:spark .4s steps(4)}
@@ -214,7 +215,7 @@ footer a:hover{color:var(--red)}
           <button class="chip" data-mb="512">X<small>512 Mo</small></button>
           <button class="chip" data-mb="perso">PERSO</button>
         </div>
-        <div class="perso" id="perso"><input type="number" id="persoMb" min="0.1" step="0.1" value="8"> <span>Mo</span></div>
+        <div class="perso" id="perso"><input type="text" inputmode="decimal" id="persoMb" value="8" autocomplete="off"> <span>Mo</span></div>
         <p class="hint">On vise juste sous cette taille, avec la meilleure qualité possible. Un fichier déjà plus léger reste tel quel.</p>
         <div class="press" id="press" aria-hidden="true">
           <span class="tag">COMPRESSION</span><b class="pct" id="pct">-0%</b>
@@ -232,7 +233,7 @@ footer a:hover{color:var(--red)}
         <div class="pane" id="p-video">
           <label class="f"><span>Méthode</span><select id="v-method"><option value="crf">Qualité fixe</option><option value="size">Taille visée</option></select></label>
           <label class="f" id="v-crf-row"><span>Qualité (bas = plus beau)</span><span><input type="range" id="v-crf" min="18" max="36" value="26"> <b class="v" id="v-crf-v">26</b></span></label>
-          <label class="f" id="v-size-row" hidden><span>Taille visée</span><span><input type="number" id="v-size" min="0.5" step="0.5" value="10"> Mo</span></label>
+          <label class="f" id="v-size-row" hidden><span>Taille visée</span><span><input type="text" inputmode="decimal" id="v-size" value="10" autocomplete="off"> Mo</span></label>
           <label class="f"><span>Résolution max</span><select id="v-res"><option value="0">Comme l'original</option><option value="2160">2160p (4K)</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
           <label class="f"><span>Images par seconde</span><select id="v-fps"><option value="0">Comme l'original</option><option value="60">60</option><option value="30">30</option><option value="24">24</option><option value="15">15</option></select></label>
           <label class="f"><span>Vitesse d'encodage</span><select id="v-preset"><option value="ultrafast">Très rapide</option><option value="veryfast">Rapide</option><option value="medium">Lente, plus léger</option></select></label>
