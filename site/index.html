@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axelou Compressor</title>
+<meta name="description" content="Compresse tes vidéos, images, sons et PDF directement dans le navigateur. Rien n'est envoyé sur un serveur.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="axelou.dev">
+<meta property="og:title" content="Axelou Compressor">
+<meta property="og:description" content="Vidéo, image, audio, PDF : plus léger, même rendu. Tout se passe dans ton navigateur, rien n'est envoyé.">
+<meta property="og:url" content="https://cs.axelou.dev/">
+<meta property="og:image" content="https://cs.axelou.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face{font-family:Silk;src:url(fonts/Silkscreen-Bold.ttf) format("truetype");font-display:block}
+@font-face{font-family:Dep;src:url(fonts/DepartureMono-Regular.otf) format("opentype");font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#111;--mute:#8a8a8a;--red:#e61e28;--dot:radial-gradient(var(--ink) 1px,transparent 1.2px)}
+html{background:#fff;color:var(--ink)}
+body{font-family:Dep,ui-monospace,monospace;font-size:15px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:none;background:#fff radial-gradient(#e9e9e9 1px,transparent 1.2px) 0 0/12px 12px}
+main{width:min(760px,92vw);padding:8vh 0 48px;flex:1}
+h1{font-family:Silk;font-weight:700;font-size:clamp(18px,5.6vw,58px);letter-spacing:.02em;line-height:1;text-align:center;white-space:nowrap}
+h1 span{display:inline-block;cursor:default}
+h1 span.flap{animation:flap .07s steps(1)}
+h1 .r{color:var(--red)}
+@keyframes flap{0%{transform:scaleY(.2)}50%{transform:scaleY(.6)}}
+.sub{text-align:center;color:var(--mute);margin-top:16px}
+.card{position:relative;background:#fff;border:6px solid var(--ink);margin-top:44px;padding:26px 26px 28px}
+.card::after{content:"";position:absolute;inset:0;transform:translate(14px,14px);z-index:-1;background-image:var(--dot);background-size:4px 4px}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lbl{font-family:Silk;font-size:12px;letter-spacing:.1em;margin-bottom:10px}
+.lbl::before{content:"> "}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:Silk;font-size:12px;letter-spacing:.06em;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:8px 12px;cursor:pointer;transition:transform .1s steps(2)}
+.chip small{font-family:Dep;font-size:11px;color:var(--mute);margin-left:6px;letter-spacing:0}
+.chip:hover{transform:translate(-2px,-2px);box-shadow:2px 2px 0 var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip[aria-pressed=true] small{color:#bbb}
+.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:2px dashed var(--red);outline-offset:3px}
+.mode{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);margin-bottom:24px}
+.mode .chip{border:0;padding:12px;font-size:14px}
+.mode .chip+.chip{border-left:2px solid var(--ink)}
+.mode .chip:hover{transform:none;box-shadow:none}
+.perso{display:none;align-items:center;gap:8px;margin-top:12px}
+.perso.on{display:flex}
+input[type=number],select{font-family:Dep;font-size:15px;border:2px solid var(--ink);background:#fff;padding:6px 8px;width:110px;border-radius:0;color:var(--ink)}
+select{width:auto;min-width:150px}
+input[type=range]{accent-color:var(--ink);width:180px}
+.hint{color:var(--mute);font-size:13px;margin-top:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--ink)}
+.tab{font-family:Silk;font-size:12px;letter-spacing:.08em;color:var(--mute);background:#fff;border:2px solid var(--ink);border-bottom:0;margin-right:-2px;padding:10px 2px 8px;cursor:pointer}
+.tab:last-child{margin-right:0}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.pane{padding-top:18px}
+.pane[hidden]{display:none}
+.f{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:8px 16px;padding:9px 0;border-bottom:1px dashed #bbb}
+.f>span:first-child{color:var(--mute);font-size:13px}
+.f .v{font-family:Silk;font-size:12px;min-width:56px;display:inline-block}
+.drop{margin-top:26px;border:2px dashed var(--ink);padding:34px 16px;text-align:center;cursor:pointer;background:#fff;transition:background .15s steps(3)}
+.drop b{font-family:Silk;font-weight:700;font-size:18px;letter-spacing:.06em;display:block}
+.drop span{color:var(--mute);font-size:13px}
+.drop:hover,.drop.over{background:repeating-linear-gradient(45deg,#fff 0 6px,#f1f1f1 6px 8px)}
+.drop.over{border-color:var(--red)}
+.q{margin-top:22px;list-style:none}
+.q li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:12px 0;border-bottom:2px solid var(--ink)}
+.q .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .s{color:var(--mute);font-size:13px;grid-column:1}
+.q .s em{font-style:normal;color:var(--red)}
+.q .act{grid-row:1/3;grid-column:2;align-self:center;display:flex;gap:8px}
+.q .bar{grid-column:1;height:10px;border:2px solid var(--ink);padding:1px}
+.q .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 8px);transition:width .2s steps(4)}
+.q li.done .bar,.q li.err .bar{display:none}
+.q li.err .s{color:var(--red)}
+.mini{font-family:Silk;font-size:11px;letter-spacing:.06em;background:var(--ink);color:#fff;border:2px solid var(--ink);padding:7px 10px;text-decoration:none;cursor:pointer}
+.mini.w{background:#fff;color:var(--ink)}
+.mini:hover{background:var(--red);border-color:var(--red);color:#fff}
+.qtools{display:none;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.qtools.on{display:flex}
+section{margin-top:72px}
+h2{font-family:Silk;font-size:14px;letter-spacing:.1em;margin-bottom:18px}
+h2::before{content:"> "}
+.cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.btn{position:relative;display:inline-block;white-space:nowrap;font-family:Silk;font-size:16px;letter-spacing:.06em;color:#fff;background:var(--ink);text-decoration:none;padding:16px 24px;border:2px solid var(--ink);transition:transform .12s steps(3)}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--dot);background-size:4px 4px;transition:transform .12s steps(3)}
+.btn:hover{transform:translate(-3px,-3px)}
+.btn:hover::after{transform:translate(9px,9px)}
+.meta{color:var(--mute);font-size:13px}
+ol{list-style:none;counter-reset:s}
+ol li{counter-increment:s;padding:10px 0;border-bottom:1px dashed #bbb;display:flex;gap:16px;transition:padding-left .15s steps(3)}
+ol li:hover{padding-left:10px}
+ol li::before{content:"0" counter(s);font-family:Silk;color:var(--mute)}
+ol li:hover::before{color:var(--red)}
+.note{border:2px dashed var(--ink);padding:16px 18px;margin-top:22px;background:#fff}
+.note b{font-weight:400;background:var(--ink);color:#fff;padding:0 4px}
+footer{width:min(760px,92vw);padding:28px 0 36px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);background:#fff}
+footer a,.note a{color:var(--ink)}
+@media (max-width:600px){.card{padding:18px 14px}.card::after{transform:translate(8px,8px)}.f{grid-template-columns:1fr}.tab{font-size:10px;letter-spacing:.02em}.q li{grid-template-columns:1fr}.q .act{grid-row:auto;grid-column:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t">AXELOU<span class="r">·</span>COMPRESSOR</h1>
+  <p class="sub">Vidéo, image, audio, PDF. Plus léger, même rendu. Tout se fait dans ton navigateur.</p>
+
+  <div class="card">
+    <div class="mode" role="group" aria-label="Mode">
+      <button class="chip" id="m-normal" aria-pressed="true">NORMAL</button>
+      <button class="chip" id="m-adv" aria-pressed="false">AVANCÉ</button>
+    </div>
+
+    <div id="normal">
+      <p class="lbl">TAILLE MAX PAR FICHIER</p>
+      <div class="chips" id="presets">
+        <button class="chip" data-mb="10">DISCORD<small>10 Mo</small></button>
+        <button class="chip" data-mb="16">WHATSAPP<small>16 Mo</small></button>
+        <button class="chip" data-mb="25">EMAIL<small>25 Mo</small></button>
+        <button class="chip" data-mb="50">NITRO<small>50 Mo</small></button>
+        <button class="chip" data-mb="512">X<small>512 Mo</small></button>
+        <button class="chip" data-mb="perso">PERSO</button>
+      </div>
+      <div class="perso" id="perso"><input type="number" id="persoMb" min="0.1" step="0.1" value="8"> <span>Mo</span></div>
+      <p class="hint">On vise juste sous la taille choisie, en gardant la meilleure qualité possible. Un fichier déjà plus léger reste tel quel.</p>
+    </div>
+
+    <div id="adv" hidden>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-p="p-video" aria-selected="true">VIDÉO</button>
+        <button class="tab" role="tab" data-p="p-image" aria-selected="false">IMAGE</button>
+        <button class="tab" role="tab" data-p="p-audio" aria-selected="false">AUDIO</button>
+        <button class="tab" role="tab" data-p="p-pdf" aria-selected="false">PDF</button>
+      </div>
+      <div class="pane" id="p-video">
+        <label class="f"><span>Méthode</span><select id="v-method"><option value="crf">Qualité fixe</option><option value="size">Taille visée</option></select></label>
+        <label class="f" id="v-crf-row"><span>Qualité (bas = plus beau)</span><span><input type="range" id="v-crf" min="18" max="36" value="26"> <b class="v" id="v-crf-v">26</b></span></label>
+        <label class="f" id="v-size-row" hidden><span>Taille visée</span><span><input type="number" id="v-size" min="0.5" step="0.5" value="10"> Mo</span></label>
+        <label class="f"><span>Résolution max</span><select id="v-res"><option value="0">Comme l'original</option><option value="2160">2160p (4K)</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+        <label class="f"><span>Images par seconde</span><select id="v-fps"><option value="0">Comme l'original</option><option value="60">60</option><option value="30">30</option><option value="24">24</option><option value="15">15</option></select></label>
+        <label class="f"><span>Vitesse d'encodage</span><select id="v-preset"><option value="ultrafast">Très rapide</option><option value="veryfast">Rapide</option><option value="medium">Lente, plus léger</option></select></label>
+        <label class="f"><span>Son</span><select id="v-audio"><option value="128">128 kb/s</option><option value="96">96 kb/s</option><option value="64">64 kb/s</option><option value="192">192 kb/s</option><option value="0">Retirer le son</option></select></label>
+      </div>
+      <div class="pane" id="p-image" hidden>
+        <label class="f"><span>Format de sortie</span><select id="i-fmt"><option value="keep">Comme l'original</option><option value="jpg">JPG</option><option value="webp">WEBP</option><option value="png">PNG</option></select></label>
+        <label class="f"><span>Qualité</span><span><input type="range" id="i-q" min="30" max="100" value="80"> <b class="v" id="i-q-v">80</b></span></label>
+        <label class="f"><span>Largeur max</span><select id="i-w"><option value="0">Comme l'original</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label>
+        <p class="hint">Les GIF animés gardent leur animation. La qualité règle leur nombre de couleurs.</p>
+      </div>
+      <div class="pane" id="p-audio" hidden>
+        <label class="f"><span>Format de sortie</span><select id="a-fmt"><option value="mp3">MP3</option><option value="m4a">M4A (AAC)</option><option value="ogg">OGG</option></select></label>
+        <label class="f"><span>Débit</span><select id="a-br"><option value="320">320 kb/s</option><option value="192">192 kb/s</option><option value="128" selected>128 kb/s</option><option value="96">96 kb/s</option><option value="64">64 kb/s</option></select></label>
+        <label class="f"><span>Canaux</span><select id="a-ch"><option value="0">Comme l'original</option><option value="1">Mono</option></select></label>
+      </div>
+      <div class="pane" id="p-pdf" hidden>
+        <label class="f"><span>Qualité des images</span><span><input type="range" id="p-q" min="20" max="95" value="60"> <b class="v" id="p-q-v">60</b></span></label>
+        <label class="f"><span>Taille max des images</span><select id="p-px"><option value="2400">2400 px</option><option value="1600" selected>1600 px</option><option value="1200">1200 px</option><option value="800">800 px</option></select></label>
+        <p class="hint">Le texte reste du vrai texte, seules les images du PDF sont allégées.</p>
+      </div>
+    </div>
+
+    <div class="drop" id="drop" tabindex="0" role="button">
+      <b>DÉPOSE TES FICHIERS ICI</b>
+      <span>ou clique pour choisir · MP4 MOV MKV WEBM AVI · JPG PNG WEBP GIF · MP3 WAV M4A FLAC OGG · PDF</span>
+    </div>
+    <input type="file" id="pick" multiple hidden accept="video/*,image/*,audio/*,.pdf,.mkv,.flac,.m4a">
+    <ul class="q" id="q"></ul>
+    <div class="qtools" id="qtools"><span id="total"></span><button class="mini w" id="clear">VIDER LA LISTE</button></div>
+  </div>
+
+  <section>
+    <h2>LE LOGICIEL WINDOWS</h2>
+    <div class="cta">
+      <a class="btn" href="https://github.com/axelou017/AxelouCompressor/releases/latest/download/AxelouCompressor.exe">TÉLÉCHARGER POUR WINDOWS</a>
+      <p class="meta">Windows 10/11 · 6 Mo · gratuit<br>Plus rapide sur les grosses vidéos, se met à jour tout seul.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>COMMENT ÇA MARCHE</h2>
+    <ol>
+      <li><span>Choisis une taille max (Discord, WhatsApp...) ou passe en mode avancé pour tout régler.</span></li>
+      <li><span>Dépose un ou plusieurs fichiers. Ils passent un par un.</span></li>
+      <li><span>Récupère chaque fichier allégé avec ENREGISTRER.</span></li>
+    </ol>
+    <p class="note"><b>PRIVÉ</b> Tes fichiers ne quittent jamais ton ordi : la compression tourne dans l'onglet. La première vidéo charge le moteur (environ 30 Mo), ensuite c'est instantané. Pour les vidéos de plus de 1 Go, prends le <a href="https://github.com/axelou017/AxelouCompressor/releases/latest">logiciel</a>.</p>
+  </section>
+</main>
+<footer><span>Axelou Compressor · par <a href="https://axelou.dev">Axelou</a></span><a href="https://github.com/axelou017/AxelouCompressor">code source</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
