@@ -11,11 +11,13 @@ const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
   const t = $("#t");
   const parts = [...t.childNodes];
   t.textContent = "";
+  let i = 0;
   for (const n of parts) {
     const cls = n.nodeType === 1 ? n.className : "";
     for (const ch of n.textContent) {
       const s = document.createElement("span");
       s.textContent = ch;
+      s.style.setProperty("--i", i++);
       if (cls) s.className = cls;
       s.addEventListener("mouseenter", () => {
         s.classList.remove("flap"); void s.offsetWidth; s.classList.add("flap");

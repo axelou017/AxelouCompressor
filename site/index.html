@@ -20,178 +20,269 @@
 @font-face{font-family:Silk;src:url(fonts/Silkscreen-Bold.ttf) format("truetype");font-display:block}
 @font-face{font-family:Dep;src:url(fonts/DepartureMono-Regular.otf) format("opentype");font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 :root{--ink:#111;--mute:#8a8a8a;--red:#e61e28;--dot:radial-gradient(var(--ink) 1px,transparent 1.2px)}
-html{background:#fff;color:var(--ink)}
-body{font-family:Dep,ui-monospace,monospace;font-size:15px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:none;background:#fff radial-gradient(#e9e9e9 1px,transparent 1.2px) 0 0/12px 12px}
-main{width:min(760px,92vw);padding:8vh 0 48px;flex:1}
-h1{font-family:Silk;font-weight:700;font-size:clamp(18px,5.6vw,58px);letter-spacing:.02em;line-height:1;text-align:center;white-space:nowrap}
-h1 span{display:inline-block;cursor:default}
+html{background:#fff;color:var(--ink);height:100%}
+body{font-family:Dep,ui-monospace,monospace;font-size:14px;line-height:1.5;-webkit-font-smoothing:none;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 max(20px,3.5vw);background:#fff radial-gradient(#e4e4e4 1px,transparent 1.2px) 0 0/12px 12px;animation:drift 6s steps(12) infinite}
+@keyframes drift{to{background-position:12px 12px}}
+
+/* haut */
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0 16px;border-bottom:2px solid var(--ink);animation:line .7s steps(7) backwards}
+@keyframes line{from{border-bottom-color:transparent}}
+h1{font-family:Silk;font-weight:700;font-size:clamp(22px,3vw,40px);letter-spacing:.02em;line-height:1;white-space:nowrap}
+h1 span{display:inline-block;cursor:default;animation:fall .45s steps(5) backwards;animation-delay:calc(var(--i,0)*40ms + .1s)}
+h1 .r{color:var(--red);animation:fall .45s steps(5) backwards,blink 1.4s steps(1) 1.5s infinite;animation-delay:calc(var(--i,0)*40ms + .1s),1.5s}
 h1 span.flap{animation:flap .07s steps(1)}
-h1 .r{color:var(--red)}
+@keyframes fall{from{transform:translateY(-120%);opacity:0}60%{transform:translateY(12%);opacity:1}}
 @keyframes flap{0%{transform:scaleY(.2)}50%{transform:scaleY(.6)}}
-.sub{text-align:center;color:var(--mute);margin-top:16px}
-.card{position:relative;background:#fff;border:6px solid var(--ink);margin-top:44px;padding:26px 26px 28px}
-.card::after{content:"";position:absolute;inset:0;transform:translate(14px,14px);z-index:-1;background-image:var(--dot);background-size:4px 4px}
-.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.lbl{font-family:Silk;font-size:12px;letter-spacing:.1em;margin-bottom:10px}
-.lbl::before{content:"> "}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-family:Silk;font-size:12px;letter-spacing:.06em;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:8px 12px;cursor:pointer;transition:transform .1s steps(2)}
+@keyframes blink{50%{opacity:0}}
+.sub{color:var(--mute);margin-top:8px;min-height:1.5em}
+.sub::after{content:"_";color:var(--red);animation:blink 1s steps(1) infinite}
+.win{display:flex;align-items:center;gap:16px;animation:from-r .5s steps(5) .6s backwards}
+@keyframes from-r{from{transform:translateX(40px);opacity:0}}
+.meta{color:var(--mute);font-size:12px;text-align:right;line-height:1.4}
+.btn{position:relative;isolation:isolate;display:inline-block;white-space:nowrap;font-family:Silk;font-size:13px;letter-spacing:.06em;color:#fff;background:var(--ink);text-decoration:none;padding:12px 16px;border:2px solid var(--ink);transition:transform .12s steps(3)}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--dot);background-size:4px 4px;animation:bob 1.6s steps(2) infinite alternate;transition:transform .12s steps(3)}
+@keyframes bob{from{transform:translate(4px,4px)}to{transform:translate(7px,7px)}}
+.btn:hover{transform:translate(-3px,-3px);background:var(--red);border-color:var(--red)}
+.btn:hover::after{animation:none;transform:translate(9px,9px)}
+
+/* milieu */
+main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.15fr);gap:clamp(24px,3vw,44px);padding:22px 0 26px;min-height:0}
+.card{position:relative;isolation:isolate;background:#fff;border:5px solid var(--ink);padding:20px;display:flex;flex-direction:column;min-height:0;animation:wipe-l .6s steps(6) .3s backwards}
+.card::after{content:"";position:absolute;inset:-5px;transform:translate(12px,12px);z-index:-1;background-image:var(--dot);background-size:4px 4px;animation:float 2.2s steps(3) infinite alternate}
+@keyframes float{to{transform:translate(16px,16px)}}
+@keyframes wipe-l{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(-30px)}}
+@keyframes wipe-r{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(-30px)}}
+.scroll{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;margin-right:-8px;padding-right:8px}
+.lbl{font-family:Silk;font-size:11px;letter-spacing:.1em;margin-bottom:8px}
+.lbl::before{content:"> ";color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-family:Silk;font-size:11px;letter-spacing:.06em;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:7px 10px;cursor:pointer;transition:transform .1s steps(2)}
+#presets .chip{animation:pop .3s steps(3) backwards}
+#presets .chip:nth-child(1){animation-delay:.7s}#presets .chip:nth-child(2){animation-delay:.76s}#presets .chip:nth-child(3){animation-delay:.82s}#presets .chip:nth-child(4){animation-delay:.88s}#presets .chip:nth-child(5){animation-delay:.94s}#presets .chip:nth-child(6){animation-delay:1s}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.15)}}
 .chip small{font-family:Dep;font-size:11px;color:var(--mute);margin-left:6px;letter-spacing:0}
 .chip:hover{transform:translate(-2px,-2px);box-shadow:2px 2px 0 var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;animation:sel .25s steps(3)}
+#presets .chip[aria-pressed=true]{animation:sel .25s steps(3)}
+@keyframes sel{from{transform:scale(.85)}60%{transform:scale(1.08)}}
 .chip[aria-pressed=true] small{color:#bbb}
-.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:2px dashed var(--red);outline-offset:3px}
-.mode{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);margin-bottom:24px}
-.mode .chip{border:0;padding:12px;font-size:14px}
+.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px dashed var(--red);outline-offset:3px}
+.mode{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);margin-bottom:16px;flex:none}
+.mode .chip{border:0;padding:10px;font-size:13px}
 .mode .chip+.chip{border-left:2px solid var(--ink)}
-.mode .chip:hover{transform:none;box-shadow:none}
-.perso{display:none;align-items:center;gap:8px;margin-top:12px}
-.perso.on{display:flex}
-input[type=number],select{font-family:Dep;font-size:15px;border:2px solid var(--ink);background:#fff;padding:6px 8px;width:110px;border-radius:0;color:var(--ink)}
-select{width:auto;min-width:150px}
-input[type=range]{accent-color:var(--ink);width:180px}
-.hint{color:var(--mute);font-size:13px;margin-top:10px}
+.mode .chip:hover{transform:none;box-shadow:none;color:var(--red)}
+.mode .chip[aria-pressed=true]:hover{color:#fff}
+#normal,#adv,.pane{animation:show .3s steps(3)}
+@keyframes show{from{opacity:0;transform:translateY(8px)}}
+#normal{display:flex;flex-direction:column;flex:1}
+.perso{display:none;align-items:center;gap:8px;margin-top:10px}
+.perso.on{display:flex;animation:show .25s steps(3)}
+input[type=number],select{font-family:Dep;font-size:14px;border:2px solid var(--ink);background:#fff;padding:4px 6px;width:100px;border-radius:0;color:var(--ink)}
+select{width:auto;min-width:140px}
+input[type=range]{accent-color:var(--ink);width:150px;vertical-align:middle}
+.hint{color:var(--mute);font-size:12px;margin-top:8px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--ink)}
-.tab{font-family:Silk;font-size:12px;letter-spacing:.08em;color:var(--mute);background:#fff;border:2px solid var(--ink);border-bottom:0;margin-right:-2px;padding:10px 2px 8px;cursor:pointer}
+.tab{font-family:Silk;font-size:11px;letter-spacing:.08em;color:var(--mute);background:#fff;border:2px solid var(--ink);border-bottom:0;margin-right:-2px;padding:8px 2px 6px;cursor:pointer}
 .tab:last-child{margin-right:0}
 .tab:hover{color:var(--ink)}
-.tab[aria-selected=true]{background:var(--ink);color:#fff}
-.pane{padding-top:18px}
-.pane[hidden]{display:none}
-.f{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:8px 16px;padding:9px 0;border-bottom:1px dashed #bbb}
-.f>span:first-child{color:var(--mute);font-size:13px}
-.f .v{font-family:Silk;font-size:12px;min-width:56px;display:inline-block}
-.drop{margin-top:26px;border:2px dashed var(--ink);padding:34px 16px;text-align:center;cursor:pointer;background:#fff;transition:background .15s steps(3)}
-.drop b{font-family:Silk;font-weight:700;font-size:18px;letter-spacing:.06em;display:block}
-.drop span{color:var(--mute);font-size:13px}
-.drop:hover,.drop.over{background:repeating-linear-gradient(45deg,#fff 0 6px,#f1f1f1 6px 8px)}
-.drop.over{border-color:var(--red)}
-.q{margin-top:22px;list-style:none}
-.q li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:12px 0;border-bottom:2px solid var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;animation:sel .25s steps(3)}
+.pane{padding-top:8px}
+.f{display:grid;grid-template-columns:160px 1fr;align-items:center;gap:4px 12px;padding:5px 0;border-bottom:1px dashed #bbb}
+.f>span:first-child{color:var(--mute);font-size:12px}
+.f .v{font-family:Silk;font-size:11px;min-width:40px;display:inline-block}
+
+/* presse animée */
+.press{position:relative;flex:1;min-height:110px;margin-top:16px;border:2px solid var(--ink);overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 11px,#eee 11px 12px)}
+.press .tag{position:absolute;left:8px;top:6px;font-family:Silk;font-size:10px;letter-spacing:.1em;color:var(--mute)}
+.press .pct{position:absolute;right:10px;top:4px;font-family:Silk;font-size:22px;color:var(--red)}
+.press .floor{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--ink)}
+.press .blk{position:absolute;left:50%;bottom:8px;width:var(--w,110px);transform:translateX(-50%);height:var(--h,70px);border:3px solid var(--ink);background:repeating-linear-gradient(45deg,var(--ink) 0 2px,#fff 2px 6px)}
+.press .ram{position:absolute;left:50%;width:calc(var(--w,110px) + 30px);transform:translateX(-50%);height:12px;background:var(--ink);top:var(--y,0px)}
+.press .ram::before{content:"";position:absolute;left:50%;width:14px;margin-left:-7px;bottom:100%;height:2000px;background:repeating-linear-gradient(0deg,var(--ink) 0 6px,#555 6px 8px)}
+.press.hit .blk{border-color:var(--red);background:repeating-linear-gradient(45deg,var(--red) 0 2px,#fff 2px 4px)}
+.press .spark{position:absolute;bottom:8px;width:6px;height:6px;background:var(--red);opacity:0}
+.press.hit .spark{animation:spark .4s steps(4)}
+.press .spark.a{left:calc(50% - var(--w,110px)/2 - 17px)}.press .spark.b{left:calc(50% + var(--w,110px)/2 + 11px)}
+.press .spark.b{--dx:16px}.press .spark.a{--dx:-16px}
+@keyframes spark{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),-24px)}}
+
+/* dépôt */
+.side{display:flex;flex-direction:column;min-height:0;gap:12px;animation:wipe-r .6s steps(6) .45s backwards}
+.drop{position:relative;flex:1 1 200px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:pointer;background-color:#fff;overflow:hidden;
+  background-image:linear-gradient(90deg,var(--ink) 50%,transparent 0),linear-gradient(90deg,var(--ink) 50%,transparent 0),linear-gradient(0deg,var(--ink) 50%,transparent 0),linear-gradient(0deg,var(--ink) 50%,transparent 0);
+  background-repeat:repeat-x,repeat-x,repeat-y,repeat-y;background-size:12px 3px,12px 3px,3px 12px,3px 12px;background-position:0 0,0 100%,0 0,100% 0;animation:ants .8s steps(4) infinite}
+@keyframes ants{to{background-position:12px 0,-12px 100%,0 -12px,100% 12px}}
+.drop::before{content:"";position:absolute;inset:3px;z-index:0;background:repeating-linear-gradient(45deg,#fff 0 6px,#f1f1f1 6px 8px);opacity:0;transition:opacity .15s steps(3)}
+.drop:hover::before,.drop.over::before{opacity:1}
+.drop>*{position:relative}
+.drop b{font-family:Silk;font-weight:700;font-size:clamp(15px,1.6vw,20px);letter-spacing:.06em}
+.drop .or{color:var(--mute);font-size:12px}
+.arrow{width:36px;height:40px;background:var(--ink);clip-path:polygon(33% 0,67% 0,67% 50%,100% 50%,50% 100%,0 50%,33% 50%);animation:hop .9s steps(3) infinite}
+@keyframes hop{50%{transform:translateY(8px)}}
+.drop.over{background-image:linear-gradient(90deg,var(--red) 50%,transparent 0),linear-gradient(90deg,var(--red) 50%,transparent 0),linear-gradient(0deg,var(--red) 50%,transparent 0),linear-gradient(0deg,var(--red) 50%,transparent 0);animation-duration:.3s}
+.drop.over .arrow{background:var(--red);animation-duration:.35s}
+.ticker{position:absolute!important;left:3px;right:3px;bottom:10px;overflow:hidden;white-space:nowrap;font-family:Silk;font-size:10px;letter-spacing:.12em;color:var(--mute)}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 16s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.dhint{color:var(--mute);font-size:12px;flex:none}
+.dhint a{color:var(--ink)}
+
+/* file d'attente */
+.q{list-style:none;overflow:auto;min-height:0;flex:0 1 auto;max-height:60%}
+.q:empty{display:none}
+.q li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:8px 2px;border-bottom:2px solid var(--ink);animation:li-in .35s steps(4) backwards}
+@keyframes li-in{from{transform:translateX(30px);opacity:0}}
 .q .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.q .s{color:var(--mute);font-size:13px;grid-column:1}
+.q .s{color:var(--mute);font-size:12px;grid-column:1}
 .q .s em{font-style:normal;color:var(--red)}
 .q .act{grid-row:1/3;grid-column:2;align-self:center;display:flex;gap:8px}
 .q .bar{grid-column:1;height:10px;border:2px solid var(--ink);padding:1px}
-.q .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 8px);transition:width .2s steps(4)}
+.q .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 8px);transition:width .2s steps(4);animation:stripe .4s steps(4) infinite}
+@keyframes stripe{to{background-position:8px 0}}
+.q li.done{animation:done .7s steps(4)}
+@keyframes done{0%{background:var(--red);color:#fff}100%{background:transparent}}
+.q li.err{animation:shake .3s steps(3)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .q li.done .bar,.q li.err .bar{display:none}
 .q li.err .s{color:var(--red)}
-.mini{font-family:Silk;font-size:11px;letter-spacing:.06em;background:var(--ink);color:#fff;border:2px solid var(--ink);padding:7px 10px;text-decoration:none;cursor:pointer}
-.mini.w{background:#fff;color:var(--ink)}
+.mini{font-family:Silk;font-size:11px;letter-spacing:.06em;background:var(--ink);color:#fff;border:2px solid var(--ink);padding:6px 9px;text-decoration:none;cursor:pointer;animation:pop .3s steps(3)}
+.mini.w{background:#fff;color:var(--ink);animation:none}
 .mini:hover{background:var(--red);border-color:var(--red);color:#fff}
-.qtools{display:none;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.qtools{display:none;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);flex:none}
 .qtools.on{display:flex}
-section{margin-top:72px}
-h2{font-family:Silk;font-size:14px;letter-spacing:.1em;margin-bottom:18px}
-h2::before{content:"> "}
-.cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.btn{position:relative;display:inline-block;white-space:nowrap;font-family:Silk;font-size:16px;letter-spacing:.06em;color:#fff;background:var(--ink);text-decoration:none;padding:16px 24px;border:2px solid var(--ink);transition:transform .12s steps(3)}
-.btn::after{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--dot);background-size:4px 4px;transition:transform .12s steps(3)}
-.btn:hover{transform:translate(-3px,-3px)}
-.btn:hover::after{transform:translate(9px,9px)}
-.meta{color:var(--mute);font-size:13px}
-ol{list-style:none;counter-reset:s}
-ol li{counter-increment:s;padding:10px 0;border-bottom:1px dashed #bbb;display:flex;gap:16px;transition:padding-left .15s steps(3)}
-ol li:hover{padding-left:10px}
-ol li::before{content:"0" counter(s);font-family:Silk;color:var(--mute)}
-ol li:hover::before{color:var(--red)}
-.note{border:2px dashed var(--ink);padding:16px 18px;margin-top:22px;background:#fff}
-.note b{font-weight:400;background:var(--ink);color:#fff;padding:0 4px}
-footer{width:min(760px,92vw);padding:28px 0 36px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);background:#fff}
-footer a,.note a{color:var(--ink)}
-@media (max-width:600px){.card{padding:18px 14px}.card::after{transform:translate(8px,8px)}.f{grid-template-columns:1fr}.tab{font-size:10px;letter-spacing:.02em}.q li{grid-template-columns:1fr}.q .act{grid-row:auto;grid-column:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#total{font-family:Silk;font-size:12px;color:var(--ink);display:inline-block}
+#total.bump{animation:bump .45s steps(3)}
+@keyframes bump{40%{transform:scale(1.3);color:var(--red)}}
+
+/* bas */
+footer{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;padding:12px 0 16px;border-top:2px solid var(--ink);font-size:12px;color:var(--mute)}
+.steps{list-style:none;display:flex;gap:22px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:8px;align-items:center;animation:rise .4s steps(4) backwards}
+.steps li:nth-child(1){animation-delay:.9s}.steps li:nth-child(2){animation-delay:1s}.steps li:nth-child(3){animation-delay:1.1s}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+.steps li::before{content:"0" counter(s);font-family:Silk;color:var(--mute);animation:turn 4.5s steps(1) infinite}
+.steps li:nth-child(2)::before{animation-delay:1.5s}.steps li:nth-child(3)::before{animation-delay:3s}
+@keyframes turn{0%{color:var(--red)}33.3%{color:var(--mute)}}
+.steps li span{color:var(--ink)}
+.priv b{font-weight:400;background:var(--ink);color:#fff;padding:0 4px;margin-right:6px;animation:priv 3s steps(1) infinite}
+@keyframes priv{90%{background:var(--red)}}
+footer a{color:var(--ink)}
+footer a:hover{color:var(--red)}
+
+/* petits écrans : on garde le défilement, sinon rien ne tient */
+@media (max-width:900px),(max-height:560px){
+  body{height:auto;min-height:100dvh;overflow:auto;display:block}
+  header{flex-wrap:wrap}
+  .win{width:100%;justify-content:space-between}.meta{text-align:left}
+  main{grid-template-columns:1fr}
+  .press{min-height:120px;flex:none;height:130px}
+  .drop{min-height:220px}
+  .q{max-height:none}
+}
+@media (max-width:600px){.card{padding:14px}.f{grid-template-columns:1fr}.tab{font-size:10px;letter-spacing:.02em}.q li{grid-template-columns:1fr}.q .act{grid-row:auto;grid-column:1}.steps{flex-direction:column;gap:4px}h1{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <h1 id="t">AXELOU<span class="r">·</span>COMPRESSOR</h1>
-  <p class="sub">Vidéo, image, audio, PDF. Plus léger, même rendu. Tout se fait dans ton navigateur.</p>
+<header>
+  <div>
+    <h1 id="t">AXELOU<span class="r">·</span>COMPRESSOR</h1>
+    <p class="sub" id="sub">Vidéo, image, audio, PDF. Plus léger, même rendu, tout dans ton navigateur.</p>
+  </div>
+  <div class="win">
+    <p class="meta">Windows 10/11 · 6 Mo · gratuit<br>Plus rapide sur les grosses vidéos</p>
+    <a class="btn" href="https://github.com/axelou017/AxelouCompressor/releases/latest/download/AxelouCompressor.exe">LOGICIEL WINDOWS</a>
+  </div>
+</header>
 
+<main>
   <div class="card">
     <div class="mode" role="group" aria-label="Mode">
       <button class="chip" id="m-normal" aria-pressed="true">NORMAL</button>
       <button class="chip" id="m-adv" aria-pressed="false">AVANCÉ</button>
     </div>
-
-    <div id="normal">
-      <p class="lbl">TAILLE MAX PAR FICHIER</p>
-      <div class="chips" id="presets">
-        <button class="chip" data-mb="10">DISCORD<small>10 Mo</small></button>
-        <button class="chip" data-mb="16">WHATSAPP<small>16 Mo</small></button>
-        <button class="chip" data-mb="25">EMAIL<small>25 Mo</small></button>
-        <button class="chip" data-mb="50">NITRO<small>50 Mo</small></button>
-        <button class="chip" data-mb="512">X<small>512 Mo</small></button>
-        <button class="chip" data-mb="perso">PERSO</button>
+    <div class="scroll">
+      <div id="normal">
+        <p class="lbl">TAILLE MAX PAR FICHIER</p>
+        <div class="chips" id="presets">
+          <button class="chip" data-mb="10">DISCORD<small>10 Mo</small></button>
+          <button class="chip" data-mb="16">WHATSAPP<small>16 Mo</small></button>
+          <button class="chip" data-mb="25">EMAIL<small>25 Mo</small></button>
+          <button class="chip" data-mb="50">NITRO<small>50 Mo</small></button>
+          <button class="chip" data-mb="512">X<small>512 Mo</small></button>
+          <button class="chip" data-mb="perso">PERSO</button>
+        </div>
+        <div class="perso" id="perso"><input type="number" id="persoMb" min="0.1" step="0.1" value="8"> <span>Mo</span></div>
+        <p class="hint">On vise juste sous cette taille, avec la meilleure qualité possible. Un fichier déjà plus léger reste tel quel.</p>
+        <div class="press" id="press" aria-hidden="true">
+          <span class="tag">COMPRESSION</span><b class="pct" id="pct">-0%</b>
+          <div class="ram"></div><div class="blk"></div><i class="spark a"></i><i class="spark b"></i><div class="floor"></div>
+        </div>
       </div>
-      <div class="perso" id="perso"><input type="number" id="persoMb" min="0.1" step="0.1" value="8"> <span>Mo</span></div>
-      <p class="hint">On vise juste sous la taille choisie, en gardant la meilleure qualité possible. Un fichier déjà plus léger reste tel quel.</p>
+
+      <div id="adv" hidden>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-p="p-video" aria-selected="true">VIDÉO</button>
+          <button class="tab" role="tab" data-p="p-image" aria-selected="false">IMAGE</button>
+          <button class="tab" role="tab" data-p="p-audio" aria-selected="false">AUDIO</button>
+          <button class="tab" role="tab" data-p="p-pdf" aria-selected="false">PDF</button>
+        </div>
+        <div class="pane" id="p-video">
+          <label class="f"><span>Méthode</span><select id="v-method"><option value="crf">Qualité fixe</option><option value="size">Taille visée</option></select></label>
+          <label class="f" id="v-crf-row"><span>Qualité (bas = plus beau)</span><span><input type="range" id="v-crf" min="18" max="36" value="26"> <b class="v" id="v-crf-v">26</b></span></label>
+          <label class="f" id="v-size-row" hidden><span>Taille visée</span><span><input type="number" id="v-size" min="0.5" step="0.5" value="10"> Mo</span></label>
+          <label class="f"><span>Résolution max</span><select id="v-res"><option value="0">Comme l'original</option><option value="2160">2160p (4K)</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+          <label class="f"><span>Images par seconde</span><select id="v-fps"><option value="0">Comme l'original</option><option value="60">60</option><option value="30">30</option><option value="24">24</option><option value="15">15</option></select></label>
+          <label class="f"><span>Vitesse d'encodage</span><select id="v-preset"><option value="ultrafast">Très rapide</option><option value="veryfast">Rapide</option><option value="medium">Lente, plus léger</option></select></label>
+          <label class="f"><span>Son</span><select id="v-audio"><option value="128">128 kb/s</option><option value="96">96 kb/s</option><option value="64">64 kb/s</option><option value="192">192 kb/s</option><option value="0">Retirer le son</option></select></label>
+        </div>
+        <div class="pane" id="p-image" hidden>
+          <label class="f"><span>Format de sortie</span><select id="i-fmt"><option value="keep">Comme l'original</option><option value="jpg">JPG</option><option value="webp">WEBP</option><option value="png">PNG</option></select></label>
+          <label class="f"><span>Qualité</span><span><input type="range" id="i-q" min="30" max="100" value="80"> <b class="v" id="i-q-v">80</b></span></label>
+          <label class="f"><span>Largeur max</span><select id="i-w"><option value="0">Comme l'original</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label>
+          <p class="hint">Les GIF animés gardent leur animation. La qualité règle leur nombre de couleurs.</p>
+        </div>
+        <div class="pane" id="p-audio" hidden>
+          <label class="f"><span>Format de sortie</span><select id="a-fmt"><option value="mp3">MP3</option><option value="m4a">M4A (AAC)</option><option value="ogg">OGG</option></select></label>
+          <label class="f"><span>Débit</span><select id="a-br"><option value="320">320 kb/s</option><option value="192">192 kb/s</option><option value="128" selected>128 kb/s</option><option value="96">96 kb/s</option><option value="64">64 kb/s</option></select></label>
+          <label class="f"><span>Canaux</span><select id="a-ch"><option value="0">Comme l'original</option><option value="1">Mono</option></select></label>
+        </div>
+        <div class="pane" id="p-pdf" hidden>
+          <label class="f"><span>Qualité des images</span><span><input type="range" id="p-q" min="20" max="95" value="60"> <b class="v" id="p-q-v">60</b></span></label>
+          <label class="f"><span>Taille max des images</span><select id="p-px"><option value="2400">2400 px</option><option value="1600" selected>1600 px</option><option value="1200">1200 px</option><option value="800">800 px</option></select></label>
+          <p class="hint">Le texte reste du vrai texte, seules les images du PDF sont allégées.</p>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <div id="adv" hidden>
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" data-p="p-video" aria-selected="true">VIDÉO</button>
-        <button class="tab" role="tab" data-p="p-image" aria-selected="false">IMAGE</button>
-        <button class="tab" role="tab" data-p="p-audio" aria-selected="false">AUDIO</button>
-        <button class="tab" role="tab" data-p="p-pdf" aria-selected="false">PDF</button>
-      </div>
-      <div class="pane" id="p-video">
-        <label class="f"><span>Méthode</span><select id="v-method"><option value="crf">Qualité fixe</option><option value="size">Taille visée</option></select></label>
-        <label class="f" id="v-crf-row"><span>Qualité (bas = plus beau)</span><span><input type="range" id="v-crf" min="18" max="36" value="26"> <b class="v" id="v-crf-v">26</b></span></label>
-        <label class="f" id="v-size-row" hidden><span>Taille visée</span><span><input type="number" id="v-size" min="0.5" step="0.5" value="10"> Mo</span></label>
-        <label class="f"><span>Résolution max</span><select id="v-res"><option value="0">Comme l'original</option><option value="2160">2160p (4K)</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
-        <label class="f"><span>Images par seconde</span><select id="v-fps"><option value="0">Comme l'original</option><option value="60">60</option><option value="30">30</option><option value="24">24</option><option value="15">15</option></select></label>
-        <label class="f"><span>Vitesse d'encodage</span><select id="v-preset"><option value="ultrafast">Très rapide</option><option value="veryfast">Rapide</option><option value="medium">Lente, plus léger</option></select></label>
-        <label class="f"><span>Son</span><select id="v-audio"><option value="128">128 kb/s</option><option value="96">96 kb/s</option><option value="64">64 kb/s</option><option value="192">192 kb/s</option><option value="0">Retirer le son</option></select></label>
-      </div>
-      <div class="pane" id="p-image" hidden>
-        <label class="f"><span>Format de sortie</span><select id="i-fmt"><option value="keep">Comme l'original</option><option value="jpg">JPG</option><option value="webp">WEBP</option><option value="png">PNG</option></select></label>
-        <label class="f"><span>Qualité</span><span><input type="range" id="i-q" min="30" max="100" value="80"> <b class="v" id="i-q-v">80</b></span></label>
-        <label class="f"><span>Largeur max</span><select id="i-w"><option value="0">Comme l'original</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label>
-        <p class="hint">Les GIF animés gardent leur animation. La qualité règle leur nombre de couleurs.</p>
-      </div>
-      <div class="pane" id="p-audio" hidden>
-        <label class="f"><span>Format de sortie</span><select id="a-fmt"><option value="mp3">MP3</option><option value="m4a">M4A (AAC)</option><option value="ogg">OGG</option></select></label>
-        <label class="f"><span>Débit</span><select id="a-br"><option value="320">320 kb/s</option><option value="192">192 kb/s</option><option value="128" selected>128 kb/s</option><option value="96">96 kb/s</option><option value="64">64 kb/s</option></select></label>
-        <label class="f"><span>Canaux</span><select id="a-ch"><option value="0">Comme l'original</option><option value="1">Mono</option></select></label>
-      </div>
-      <div class="pane" id="p-pdf" hidden>
-        <label class="f"><span>Qualité des images</span><span><input type="range" id="p-q" min="20" max="95" value="60"> <b class="v" id="p-q-v">60</b></span></label>
-        <label class="f"><span>Taille max des images</span><select id="p-px"><option value="2400">2400 px</option><option value="1600" selected>1600 px</option><option value="1200">1200 px</option><option value="800">800 px</option></select></label>
-        <p class="hint">Le texte reste du vrai texte, seules les images du PDF sont allégées.</p>
-      </div>
-    </div>
-
+  <div class="side">
     <div class="drop" id="drop" tabindex="0" role="button">
+      <i class="arrow"></i>
       <b>DÉPOSE TES FICHIERS ICI</b>
-      <span>ou clique pour choisir · MP4 MOV MKV WEBM AVI · JPG PNG WEBP GIF · MP3 WAV M4A FLAC OGG · PDF</span>
+      <span class="or">ou clique pour choisir</span>
+      <div class="ticker" aria-hidden="true"><span>MP4 · MOV · MKV · WEBM · AVI · JPG · PNG · WEBP · GIF · MP3 · WAV · M4A · FLAC · OGG · PDF</span></div>
     </div>
     <input type="file" id="pick" multiple hidden accept="video/*,image/*,audio/*,.pdf,.mkv,.flac,.m4a">
     <ul class="q" id="q"></ul>
     <div class="qtools" id="qtools"><span id="total"></span><button class="mini w" id="clear">VIDER LA LISTE</button></div>
+    <p class="dhint">La première vidéo charge le moteur (30 Mo environ). Plus de 1 Go : prends le <a href="https://github.com/axelou017/AxelouCompressor/releases/latest">logiciel</a>.</p>
   </div>
-
-  <section>
-    <h2>LE LOGICIEL WINDOWS</h2>
-    <div class="cta">
-      <a class="btn" href="https://github.com/axelou017/AxelouCompressor/releases/latest/download/AxelouCompressor.exe">TÉLÉCHARGER POUR WINDOWS</a>
-      <p class="meta">Windows 10/11 · 6 Mo · gratuit<br>Plus rapide sur les grosses vidéos, se met à jour tout seul.</p>
-    </div>
-  </section>
-
-  <section>
-    <h2>COMMENT ÇA MARCHE</h2>
-    <ol>
-      <li><span>Choisis une taille max (Discord, WhatsApp...) ou passe en mode avancé pour tout régler.</span></li>
-      <li><span>Dépose un ou plusieurs fichiers. Ils passent un par un.</span></li>
-      <li><span>Récupère chaque fichier allégé avec ENREGISTRER.</span></li>
-    </ol>
-    <p class="note"><b>PRIVÉ</b> Tes fichiers ne quittent jamais ton ordi : la compression tourne dans l'onglet. La première vidéo charge le moteur (environ 30 Mo), ensuite c'est instantané. Pour les vidéos de plus de 1 Go, prends le <a href="https://github.com/axelou017/AxelouCompressor/releases/latest">logiciel</a>.</p>
-  </section>
 </main>
-<footer><span>Axelou Compressor · par <a href="https://axelou.dev">Axelou</a></span><a href="https://github.com/axelou017/AxelouCompressor">code source</a></footer>
+
+<footer>
+  <ol class="steps">
+    <li><span>Choisis une taille</span></li>
+    <li><span>Dépose tes fichiers</span></li>
+    <li><span>Enregistre</span></li>
+  </ol>
+  <p class="priv"><b>PRIVÉ</b>Rien ne quitte ton ordi, tout tourne dans l'onglet.</p>
+  <span><a href="https://axelou.dev">par Axelou</a> · <a href="https://github.com/axelou017/AxelouCompressor">code source</a></span>
+</footer>
 <script src="cursor.js" defer></script>
 <script type="module" src="app.js"></script>
+<script type="module" src="fx.js"></script>
 </body>
 </html>
